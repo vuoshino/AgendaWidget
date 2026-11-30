@@ -71,7 +71,14 @@ public class WeatherWidget extends AppWidgetProvider {
     private static RemoteViews build(Context c, Weather.Data d, Bitmap glass, int columns, boolean compact) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_weather);
         Look.applyBackground(c, v, glass);
-        v.setViewVisibility(R.id.place, compact ? View.GONE : View.VISIBLE);
+        // Nella versione compatta il nome della città sparisce solo se c'è la riga della pioggia
+        boolean rainRow = false;
+        if (d != null) {
+            for (int i = 0; i < Math.min(columns, d.hours.size()); i++) {
+                if (d.hours.get(i).prob >= 20) rainRow = true;
+            }
+        }
+        v.setViewVisibility(R.id.place, compact && rainRow ? View.GONE : View.VISIBLE);
         v.setTextViewTextSize(R.id.temp, android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 34f : 38f);
 
         Intent open = new Intent(c, ActionActivity.class)
