@@ -108,7 +108,7 @@ public class AgendaWidget extends AppWidgetProvider {
                     : !prev ? R.drawable.bg_group_top
                     : !next ? R.drawable.bg_group_bottom
                     : R.drawable.bg_group_mid;
-            items.addItem(index++, item(c, rows.get(i), bg));
+            items.addItem(index++, item(c, rows.get(i), bg, narrow));
         }
         v.setRemoteAdapter(R.id.list, items.build());
 
@@ -127,7 +127,7 @@ public class AgendaWidget extends AppWidgetProvider {
         return r.type == AgendaData.TYPE_TASK || r.type == AgendaData.TYPE_EVENT;
     }
 
-    private static RemoteViews item(Context c, AgendaData.Row r, int cardBg) {
+    private static RemoteViews item(Context c, AgendaData.Row r, int cardBg, boolean narrow) {
         String pkg = c.getPackageName();
         switch (r.type) {
             case AgendaData.TYPE_SUMMARY: {
@@ -140,6 +140,8 @@ public class AgendaWidget extends AppWidgetProvider {
             case AgendaData.TYPE_TASK: {
                 RemoteViews v = new RemoteViews(pkg, R.layout.item_task);
                 v.setInt(R.id.card, "setBackgroundResource", cardBg);
+                // Nel widget stretto titoli un filo più piccoli: le parole lunghe entrano intere
+                if (narrow) v.setTextViewTextSize(R.id.title, android.util.TypedValue.COMPLEX_UNIT_SP, 13f);
                 v.setTextViewText(R.id.title, r.title);
                 v.setTextViewText(R.id.subtitle, r.subtitle);
                 v.setViewVisibility(R.id.subtitle, r.subtitle.isEmpty() ? View.GONE : View.VISIBLE);
@@ -154,6 +156,8 @@ public class AgendaWidget extends AppWidgetProvider {
             case AgendaData.TYPE_EVENT: {
                 RemoteViews v = new RemoteViews(pkg, R.layout.item_event);
                 v.setInt(R.id.card, "setBackgroundResource", cardBg);
+                // Nel widget stretto titoli un filo più piccoli: le parole lunghe entrano intere
+                if (narrow) v.setTextViewTextSize(R.id.title, android.util.TypedValue.COMPLEX_UNIT_SP, 13f);
                 v.setTextViewText(R.id.title, r.title);
                 v.setTextViewText(R.id.subtitle, r.subtitle);
                 v.setInt(R.id.bar, "setColorFilter", r.color);
