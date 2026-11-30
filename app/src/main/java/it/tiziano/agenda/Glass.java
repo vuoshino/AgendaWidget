@@ -134,6 +134,7 @@ public final class Glass {
         if (vivid) cv.drawColor(0x21ECE4FF);
         int a = Math.round(Math.max(0, Math.min(100, strength)) * 2.55f);
         cv.drawColor((tint & 0x00FFFFFF) | (a << 24));
+        limitBrightness(out);
         return out;
     }
 
@@ -203,7 +204,29 @@ public final class Glass {
         if (vivid) cv.drawColor(0x21ECE4FF);
         int a = Math.round(Math.max(0, Math.min(100, strength)) * 2.55f);
         cv.drawColor((tint & 0x00FFFFFF) | (a << 24));
+        limitBrightness(out);
         return out;
+    }
+
+    /**
+     * Sugli sfondi chiari il vetro diventerebbe troppo luminoso per il testo bianco:
+     * dove supera una certa luminosità lo scurisco quanto basta, mantenendo il colore.
+     */
+    static void limitBrightness(Bitmap b) {
+        final float max = 0.47f;
+        int w = b.getWidth(), h = b.getHeight();
+        int[] px = new int[w * h];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        for (int i = 0; i < px.length; i++) {
+            int p = px[i];
+            int r = (p >> 16) & 0xFF, g = (p >> 8) & 0xFF, bl = p & 0xFF;
+            float l = (0.299f * r + 0.587f * g + 0.114f * bl) / 255f;
+            if (l > max) {
+                float k = max / l;
+                px[i] = (p & 0xFF000000) | (Math.round(r * k) << 16) | (Math.round(g * k) << 8) | Math.round(bl * k);
+            }
+        }
+        b.setPixels(px, 0, w, 0, 0, w, h);
     }
 
     /** Anteprima per l'app: una fascia centrale dello sfondo del primo widget. */

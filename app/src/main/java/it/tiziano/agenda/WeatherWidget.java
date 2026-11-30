@@ -96,6 +96,9 @@ public class WeatherWidget extends AppWidgetProvider {
         v.setImageViewResource(R.id.icon, Weather.icon(d.code, d.day));
 
         int n = Math.min(columns, d.hours.size());
+        // Se in nessuna ora c'è pioggia probabile, la riga delle percentuali sparisce
+        boolean anyProb = false;
+        for (int i = 0; i < n; i++) if (d.hours.get(i).prob >= 20) anyProb = true;
         v.setViewVisibility(R.id.hourly, n > 0 ? View.VISIBLE : View.GONE);
         for (int i = 0; i < COL.length; i++) {
             if (i >= n) {
@@ -111,6 +114,7 @@ public class WeatherWidget extends AppWidgetProvider {
             v.setImageViewResource(ICON[i], Weather.icon(h.code, h.day));
             v.setTextViewText(TEMP[i], h.temp + "°");
             v.setTextViewText(PROB[i], h.prob >= 20 ? h.prob + "%" : "");
+            v.setViewVisibility(PROB[i], anyProb ? View.VISIBLE : View.GONE);
         }
         return v;
     }
