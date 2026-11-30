@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#2EFFFFFF" />
+            <corners android:topLeftRadius="0dp" android:topRightRadius="0dp" android:bottomLeftRadius="16dp" android:bottomRightRadius="16dp" />
+        </shape>
+    </item>
+    <!-- linea sottile tra un impegno e l'altro -->
+    <item android:gravity="top" android:height="1dp" android:left="14dp" android:right="14dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#2BFFFFFF" />
+        </shape>
+    </item>
+</layer-list>

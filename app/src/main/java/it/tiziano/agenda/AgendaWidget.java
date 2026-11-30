@@ -100,8 +100,15 @@ public class AgendaWidget extends AppWidgetProvider {
         items.setHasStableIds(false);
         items.setViewTypeCount(5);
         long index = 0;
-        for (AgendaData.Row r : rows) {
-            items.addItem(index++, item(c, r));
+        // Impegni consecutivi dello stesso giorno: un unico blocco, come le ore del Meteo
+        for (int i = 0; i < rows.size(); i++) {
+            boolean prev = i > 0 && isCard(rows.get(i - 1));
+            boolean next = i < rows.size() - 1 && isCard(rows.get(i + 1));
+            int bg = !prev && !next ? R.drawable.bg_group_single
+                    : !prev ? R.drawable.bg_group_top
+                    : !next ? R.drawable.bg_group_bottom
+                    : R.drawable.bg_group_mid;
+            items.addItem(index++, item(c, rows.get(i), bg));
         }
         v.setRemoteAdapter(R.id.list, items.build());
 
@@ -116,7 +123,11 @@ public class AgendaWidget extends AppWidgetProvider {
         return v;
     }
 
-    private static RemoteViews item(Context c, AgendaData.Row r) {
+    private static boolean isCard(AgendaData.Row r) {
+        return r.type == AgendaData.TYPE_TASK || r.type == AgendaData.TYPE_EVENT;
+    }
+
+    private static RemoteViews item(Context c, AgendaData.Row r, int cardBg) {
         String pkg = c.getPackageName();
         switch (r.type) {
             case AgendaData.TYPE_SUMMARY: {
@@ -128,6 +139,7 @@ public class AgendaWidget extends AppWidgetProvider {
             }
             case AgendaData.TYPE_TASK: {
                 RemoteViews v = new RemoteViews(pkg, R.layout.item_task);
+                v.setInt(R.id.card, "setBackgroundResource", cardBg);
                 v.setTextViewText(R.id.title, r.title);
                 v.setTextViewText(R.id.subtitle, r.subtitle);
                 v.setViewVisibility(R.id.subtitle, r.subtitle.isEmpty() ? View.GONE : View.VISIBLE);
@@ -141,6 +153,7 @@ public class AgendaWidget extends AppWidgetProvider {
             }
             case AgendaData.TYPE_EVENT: {
                 RemoteViews v = new RemoteViews(pkg, R.layout.item_event);
+                v.setInt(R.id.card, "setBackgroundResource", cardBg);
                 v.setTextViewText(R.id.title, r.title);
                 v.setTextViewText(R.id.subtitle, r.subtitle);
                 v.setInt(R.id.bar, "setColorFilter", r.color);
